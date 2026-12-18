@@ -1,22 +1,28 @@
-export type Category = "lighting" | "furniture" | "decor" | "audio" | "kitchen";
+/**
+ * Catalog data. The products are made up for this demo store, but every 3D
+ * model is a real, scanned-quality asset from the Khronos glTF Sample Assets
+ * (CC0 or CC BY 4.0). See CREDITS.md for each model's author and licence.
+ */
 
+export type Category = "seating" | "lighting" | "decor" | "tableware";
+
+/** File name (without .glb) of the model in /public/models. */
 export type ModelKind =
-  | "lamp"
-  | "vase"
-  | "speaker"
-  | "chair"
-  | "mug"
-  | "planter"
-  | "clock"
-  | "headphones"
-  | "sideTable"
-  | "pendant"
-  | "bowl"
-  | "shelf";
+  | "lounge-chair"
+  | "velvet-sofa"
+  | "damask-chair"
+  | "silk-pouf"
+  | "barn-lamp"
+  | "prism-lamp"
+  | "potted-plant"
+  | "teacup"
+  | "olive-dish";
 
 export type ColorOption = {
   name: string;
   hex: string;
+  /** Name of the glTF material variant (KHR_materials_variants) that shows this colour. */
+  variant?: string;
 };
 
 export type Product = {
@@ -31,8 +37,6 @@ export type Product = {
   rating: number;
   reviews: number;
   colors: ColorOption[];
-  /** Secondary material colour (wood, metal, cord...) */
-  accent: string;
   model: ModelKind;
   material: string;
   dimensions: string;
@@ -42,291 +46,185 @@ export type Product = {
 };
 
 export const categories: { id: Category; label: string }[] = [
+  { id: "seating", label: "Seating" },
   { id: "lighting", label: "Lighting" },
-  { id: "furniture", label: "Furniture" },
   { id: "decor", label: "Decor" },
-  { id: "audio", label: "Audio" },
-  { id: "kitchen", label: "Kitchen" },
+  { id: "tableware", label: "Tableware" },
 ];
 
-export const categoryLabel = (id: Category) =>
-  categories.find((c) => c.id === id)?.label ?? id;
+export const categoryLabel = (id: Category) => categories.find((c) => c.id === id)?.label ?? id;
 
 export const products: Product[] = [
   {
     id: "p01",
-    slug: "halo-table-lamp",
-    name: "Halo Table Lamp",
-    tagline: "Soft dome light for desks and bedsides",
+    slug: "halden-velvet-sofa",
+    name: "Halden Velvet Sofa",
+    tagline: "A long, low curve in soft velvet",
     description:
-      "A dome shade on a slim brass stem. Halo spreads a warm, even light that is easy on the eyes in the evening, and the weighted base keeps it steady on any surface.",
-    category: "lighting",
-    price: 149,
-    compareAt: 179,
-    rating: 4.8,
-    reviews: 214,
+      "A three-seat sofa with one sweeping curve from arm to arm. The deep velvet catches the light differently from every side, and the slim metal legs keep it looking light in the room.",
+    category: "seating",
+    price: 1890,
+    compareAt: 2190,
+    rating: 4.9,
+    reviews: 128,
     colors: [
-      { name: "Clay", hex: "#d9825b" },
-      { name: "Sage", hex: "#9bb39a" },
-      { name: "Ivory", hex: "#efe7da" },
+      { name: "Navy", hex: "#2c3f86", variant: "Navy" },
+      { name: "Champagne", hex: "#d6c3a0", variant: "Champagne" },
+      { name: "Pale Pink", hex: "#e2b2ae", variant: "Pale Pink" },
+      { name: "Gray", hex: "#8d8d8f", variant: "Gray" },
+      { name: "Black", hex: "#232325", variant: "Black" },
     ],
-    accent: "#c9a46a",
-    model: "lamp",
-    material: "Powder-coated steel, brushed brass",
-    dimensions: "Ø 30 × 46 cm",
-    features: ["Dimmable warm LED, 2700K", "Weighted base", "1.8 m fabric cord"],
+    model: "velvet-sofa",
+    material: "Cotton velvet, steel legs with brass caps",
+    dimensions: "219 × 102 × 79 cm",
+    features: ["Seats three", "Removable seat cushion covers", "Ships fully assembled"],
     featured: true,
+    isNew: true,
   },
   {
     id: "p02",
-    slug: "ripple-vase",
-    name: "Ripple Vase",
-    tagline: "Hand-thrown look, ribbed surface",
+    slug: "sol-lounge-chair",
+    name: "Sol Lounge Chair",
+    tagline: "Wide, low and made for slow mornings",
     description:
-      "Fine ribs run around the whole body and catch the light as you walk past. Wide enough for a full bouquet, narrow enough for a single branch.",
-    category: "decor",
-    price: 64,
-    rating: 4.7,
-    reviews: 128,
+      "A generous seat and a curved back on splayed wooden legs. The velvet has a soft sheen that shifts as you move around it, so the colour always looks alive.",
+    category: "seating",
+    price: 489,
+    rating: 4.8,
+    reviews: 236,
     colors: [
-      { name: "Sand", hex: "#e2cfb3" },
-      { name: "Ink", hex: "#2f3a4a" },
-      { name: "Terracotta", hex: "#c0643f" },
+      { name: "Mango", hex: "#d4692c", variant: "Mango Velvet" },
+      { name: "Peacock", hex: "#1f5f6b", variant: "Peacock Velvet" },
     ],
-    accent: "#ffffff",
-    model: "vase",
-    material: "Glazed stoneware",
-    dimensions: "Ø 18 × 32 cm",
-    features: ["Watertight glaze", "Dishwasher safe", "Each piece slightly unique"],
+    model: "lounge-chair",
+    material: "Velvet, stained beech, brass hardware",
+    dimensions: "83 × 57 × 69 cm",
+    features: ["Foam and fibre seat", "Wood finish matched to each colour", "Easy-clean fabric"],
     featured: true,
   },
   {
     id: "p03",
-    slug: "orbit-speaker",
-    name: "Orbit Speaker",
-    tagline: "360° sound in a sphere",
+    slug: "regent-tufted-chair",
+    name: "Regent Tufted Chair",
+    tagline: "A bold damask print on a classic frame",
     description:
-      "Orbit fills a room evenly from wherever you place it. A metal ring doubles as a handle, and the battery lasts through a long weekend.",
-    category: "audio",
-    price: 229,
+      "The same easy shape as our lounge chair, dressed in a woven damask with a gold pattern. A statement piece for a reading corner or a hallway.",
+    category: "seating",
+    price: 640,
     rating: 4.6,
-    reviews: 342,
-    colors: [
-      { name: "Graphite", hex: "#3a3d42" },
-      { name: "Fog", hex: "#c9ccd1" },
-      { name: "Coral", hex: "#e36f5c" },
-    ],
-    accent: "#b8bcc2",
-    model: "speaker",
-    material: "Acoustic fabric, anodised aluminium",
-    dimensions: "Ø 16 × 19 cm",
-    features: ["30 h battery", "Bluetooth 5.3", "Splash resistant"],
-    isNew: true,
-    featured: true,
+    reviews: 54,
+    colors: [{ name: "Plum Damask", hex: "#5b2a6a" }],
+    model: "damask-chair",
+    material: "Woven damask, oak legs",
+    dimensions: "83 × 57 × 69 cm",
+    features: ["Hand-finished tufting", "Gold thread pattern", "Solid oak legs"],
   },
   {
     id: "p04",
-    slug: "arc-lounge-chair",
-    name: "Arc Lounge Chair",
-    tagline: "Low, deep seat with a curved back",
+    slug: "lune-silk-pouf",
+    name: "Lune Silk Pouf",
+    tagline: "A pleated cushion that glows in the light",
     description:
-      "Arc is made for long reading sessions. The seat is deep and low, the back curves around you, and the solid oak legs are angled for stability.",
-    category: "furniture",
-    price: 689,
-    compareAt: 790,
-    rating: 4.9,
-    reviews: 87,
-    colors: [
-      { name: "Oat", hex: "#d8ccb6" },
-      { name: "Moss", hex: "#6f7d5c" },
-      { name: "Rust", hex: "#a5532f" },
-    ],
-    accent: "#a0784f",
-    model: "chair",
-    material: "Bouclé upholstery, solid oak",
-    dimensions: "78 × 74 × 72 cm",
-    features: ["Removable cover", "Solid oak legs", "Ships flat, tool-free assembly"],
+      "Round, low and pleated to a centre button. Shot silk is woven from two colours of thread, so the pouf turns from deep red to violet as the light moves across it.",
+    category: "seating",
+    price: 249,
+    rating: 4.7,
+    reviews: 91,
+    colors: [{ name: "Shot Silk Ruby", hex: "#8c3150" }],
+    model: "silk-pouf",
+    material: "Shot silk, cotton filling",
+    dimensions: "Ø 61 × 20 cm",
+    features: ["Hand-pleated top", "Firm enough to sit on", "Dry clean only"],
     featured: true,
   },
   {
     id: "p05",
-    slug: "stack-mug",
-    name: "Stack Mug",
-    tagline: "Everyday mug that stacks neatly",
+    slug: "prism-table-lamp",
+    name: "Prism Table Lamp",
+    tagline: "A glass globe that shows every colour",
     description:
-      "A straight-sided mug with a comfortable loop handle. The shape lets several mugs stack without chipping, which saves space on open shelves.",
-    category: "kitchen",
-    price: 24,
-    rating: 4.5,
-    reviews: 506,
-    colors: [
-      { name: "Cream", hex: "#f1e8d6" },
-      { name: "Cobalt", hex: "#2f5aa8" },
-      { name: "Olive", hex: "#7c8452" },
-    ],
-    accent: "#f1e8d6",
-    model: "mug",
-    material: "Porcelain",
-    dimensions: "350 ml",
-    features: ["Microwave safe", "Stackable", "Matte outside, gloss inside"],
+      "A dark drum shade on a clear glass globe with a thin rainbow film. In daylight the base shimmers, and in the evening the shade throws a warm pool of light.",
+    category: "lighting",
+    price: 329,
+    rating: 4.8,
+    reviews: 77,
+    colors: [{ name: "Iridescent", hex: "#a9b8cf" }],
+    model: "prism-lamp",
+    material: "Iridescent glass, linen shade, chrome",
+    dimensions: "Ø 30 × 48 cm",
+    features: ["Dimmable", "E27 bulb included", "1.8 m fabric cord"],
+    featured: true,
+    isNew: true,
   },
   {
     id: "p06",
-    slug: "pebble-planter",
-    name: "Pebble Planter",
-    tagline: "Rounded pot with a hidden drip tray",
+    slug: "ember-wall-lamp",
+    name: "Ember Wall Lamp",
+    tagline: "A brushed copper sconce for porches and kitchens",
     description:
-      "A soft, rounded planter for small and medium plants. The drip tray sits inside the pot, so water stays off your shelves.",
-    category: "decor",
-    price: 48,
-    rating: 4.6,
-    reviews: 173,
-    colors: [
-      { name: "Stone", hex: "#bdb6aa" },
-      { name: "Blush", hex: "#e3b7a7" },
-      { name: "Charcoal", hex: "#45464a" },
-    ],
-    accent: "#5f8f52",
-    model: "planter",
-    material: "Recycled ceramic",
-    dimensions: "Ø 22 × 18 cm",
-    features: ["Hidden drip tray", "Drainage hole", "Plant not included"],
-    isNew: true,
+      "A wide copper shade on a short arm, with a clear glass bulb cover. The brushed metal shows long, soft highlights, and it ages to a deeper tone over time.",
+    category: "lighting",
+    price: 179,
+    compareAt: 209,
+    rating: 4.5,
+    reviews: 63,
+    colors: [{ name: "Brushed Copper", hex: "#b26d43" }],
+    model: "barn-lamp",
+    material: "Brushed copper, glass",
+    dimensions: "19 × 23 × 26 cm",
+    features: ["Indoor and covered outdoor use", "Wall plate included", "E27 bulb"],
   },
   {
     id: "p07",
-    slug: "totem-desk-clock",
-    name: "Totem Desk Clock",
-    tagline: "A quiet clock with a sweeping hand",
+    slug: "fern-terracotta-planter",
+    name: "Terracotta Planter",
+    tagline: "A round clay pot with a leafy friend",
     description:
-      "Totem has a silent sweep movement, so there is no ticking at night. In the 3D view the hands show the real current time.",
+      "A hand-thrown terracotta pot, sold with a soft-leaved houseplant ready to go. The unglazed clay breathes, which keeps roots healthy.",
     category: "decor",
     price: 89,
-    rating: 4.4,
-    reviews: 64,
-    colors: [
-      { name: "Mint", hex: "#a9cfc0" },
-      { name: "Lemon", hex: "#e8d27a" },
-      { name: "Navy", hex: "#2c3e63" },
-    ],
-    accent: "#2b2b2b",
-    model: "clock",
-    material: "Lacquered birch, steel",
-    dimensions: "Ø 20 × 24 cm",
-    features: ["Silent sweep movement", "AA battery", "Free-standing"],
+    rating: 4.6,
+    reviews: 142,
+    colors: [{ name: "Terracotta", hex: "#c06a3d" }],
+    model: "potted-plant",
+    material: "Unglazed terracotta, live plant",
+    dimensions: "Ø 66 × 84 cm with plant",
+    features: ["Drainage hole", "Plant care card included", "Each pot is unique"],
   },
   {
     id: "p08",
-    slug: "loop-headphones",
-    name: "Loop Headphones",
-    tagline: "Over-ear, noise cancelling, all day",
+    slug: "willow-teacup-set",
+    name: "Willow Teacup and Saucer",
+    tagline: "Fine porcelain with a painted leaf band",
     description:
-      "Memory-foam cushions and a light band make Loop comfortable for a full working day. Noise cancelling turns the open office into a quiet room.",
-    category: "audio",
-    price: 299,
-    compareAt: 349,
-    rating: 4.7,
-    reviews: 421,
-    colors: [
-      { name: "Bone", hex: "#e7e0d4" },
-      { name: "Black", hex: "#26272b" },
-      { name: "Sky", hex: "#8fb3d9" },
-    ],
-    accent: "#9a9ea6",
-    model: "headphones",
-    material: "Protein leather, aluminium",
-    dimensions: "260 g",
-    features: ["Active noise cancelling", "40 h battery", "USB-C fast charge"],
-    featured: true,
+      "Thin porcelain that lets light through at the rim, with a hand-painted willow pattern and a gold line. For slow tea, or as a small gift.",
+    category: "tableware",
+    price: 39,
+    rating: 4.9,
+    reviews: 310,
+    colors: [{ name: "Porcelain", hex: "#eee8dc" }],
+    model: "teacup",
+    material: "Bone china",
+    dimensions: "Ø 15 × 7 cm",
+    features: ["Dishwasher safe", "Holds 220 ml", "Gift box"],
   },
   {
     id: "p09",
-    slug: "prism-side-table",
-    name: "Prism Side Table",
-    tagline: "Round top on three slim legs",
+    slug: "aurora-glass-dish",
+    name: "Aurora Glass Dish",
+    tagline: "A serving dish with a rainbow glass cover",
     description:
-      "A small table for a coffee, a book and a lamp. Three legs mean it never wobbles, even on an uneven floor.",
-    category: "furniture",
-    price: 219,
-    rating: 4.6,
-    reviews: 59,
-    colors: [
-      { name: "Walnut", hex: "#7a5236" },
-      { name: "Ash", hex: "#d9c4a1" },
-      { name: "Black", hex: "#2a2a2c" },
-    ],
-    accent: "#2a2a2c",
-    model: "sideTable",
-    material: "Wood veneer, steel",
-    dimensions: "Ø 45 × 52 cm",
-    features: ["Never wobbles", "Scratch-resistant top", "Felt foot pads"],
-  },
-  {
-    id: "p10",
-    slug: "cone-pendant",
-    name: "Cone Pendant",
-    tagline: "A focused light over the dining table",
-    description:
-      "Cone throws a focused pool of light down onto the table and keeps the glare out of your eyes. Hang one alone or several in a row.",
-    category: "lighting",
-    price: 179,
-    rating: 4.5,
-    reviews: 98,
-    colors: [
-      { name: "Ochre", hex: "#d49a3a" },
-      { name: "Forest", hex: "#3f5e4a" },
-      { name: "White", hex: "#f2f0eb" },
-    ],
-    accent: "#2b2b2b",
-    model: "pendant",
-    material: "Spun aluminium",
-    dimensions: "Ø 32 × 28 cm",
-    features: ["Adjustable cord up to 2 m", "E27 bulb", "Matte inside, no glare"],
+      "A wide gold-rimmed plate with a tall glass cloche. The cover has a thin iridescent film, so it changes colour as you walk past the table.",
+    category: "tableware",
+    price: 119,
+    rating: 4.4,
+    reviews: 38,
+    colors: [{ name: "Iridescent", hex: "#7f8f6b" }],
+    model: "olive-dish",
+    material: "Iridescent glass, gold leaf rim",
+    dimensions: "Ø 46 × 29 cm",
+    features: ["Hand wash", "Cover lifts off", "Gold leaf edge"],
     isNew: true,
-  },
-  {
-    id: "p11",
-    slug: "dune-serving-bowl",
-    name: "Dune Serving Bowl",
-    tagline: "Wide bowl for salads and fruit",
-    description:
-      "A wide, shallow bowl with a gentle curve. It looks good empty on the table and holds a salad for six.",
-    category: "kitchen",
-    price: 58,
-    rating: 4.8,
-    reviews: 142,
-    colors: [
-      { name: "Dune", hex: "#d7b98e" },
-      { name: "Lagoon", hex: "#4f8f94" },
-      { name: "Snow", hex: "#f4f1ea" },
-    ],
-    accent: "#f4f1ea",
-    model: "bowl",
-    material: "Stoneware",
-    dimensions: "Ø 30 × 10 cm",
-    features: ["Serves 4–6", "Dishwasher safe", "Oven safe to 200°C"],
-  },
-  {
-    id: "p12",
-    slug: "grid-wall-shelf",
-    name: "Grid Wall Shelf",
-    tagline: "Modular shelf for small things",
-    description:
-      "Four open cells for books, plants and small objects. Several units can be hung side by side to grow with your collection.",
-    category: "furniture",
-    price: 159,
-    rating: 4.3,
-    reviews: 47,
-    colors: [
-      { name: "Birch", hex: "#e3cfa8" },
-      { name: "Teal", hex: "#2f6f6c" },
-      { name: "Sand", hex: "#cdbb9c" },
-    ],
-    accent: "#d9825b",
-    model: "shelf",
-    material: "Birch plywood",
-    dimensions: "60 × 60 × 20 cm",
-    features: ["Modular", "Wall fixings included", "Holds 15 kg per cell"],
   },
 ];
 
