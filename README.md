@@ -9,6 +9,8 @@ Built as a portfolio project with Next.js, TypeScript and React Three Fiber.
 
 - **Cinematic hero** — a dark studio stage with a reflective floor, a glowing plinth, bloom and ambient occlusion. Products swap with a smooth spin-and-scale and the camera follows the pointer.
 - **Studio-quality rendering** — real HDRI studio light (CC0, Poly Haven), ACES tone mapping and post-processing (N8AO, bloom, vignette) via `@react-three/postprocessing`, with lighter settings on phones.
+- **Scroll story** — a pinned section where scrolling turns the Arc chair, recolours it, and then pulls it apart into its parts (an exploded view), with text steps that follow along.
+- **Smooth scrolling and motion** — Lenis smooth scroll, a 3D loader with progress, headline and section reveal animations, page fade transitions, and a ripple on the floor when a colour changes. All motion is reduced when the system asks for less motion.
 - **Real-looking materials made in code** — procedural canvas textures for bouclé fabric, speaker knit, wood grain, brushed metal and speckled glaze, used with physical materials (sheen, clearcoat).
 - **Live 3D on every product page** — drag to rotate, scroll or pinch to zoom, auto-rotate toggle, reset view.
 - **Colour variants repaint the 3D model** instantly, on the product page and right on catalog cards.
@@ -26,6 +28,7 @@ Built as a portfolio project with Next.js, TypeScript and React Three Fiber.
 | Framework | Next.js 15 (App Router, static generation), React 19, TypeScript |
 | 3D | three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing |
 | Styling | Tailwind CSS v4, shadcn-style components, class-variance-authority |
+| Motion | Lenis smooth scroll, CSS keyframe animations |
 | State | Zustand with `persist` |
 | Icons | lucide-react |
 
