@@ -75,7 +75,7 @@ export function FurnitureHero() {
     >
       <div
         className={cn(
-          "relative h-[46svh] w-full shrink-0 transition-opacity duration-1000 md:absolute md:inset-0 md:h-auto",
+          "relative h-[46svh] w-full shrink-0 transition-opacity duration-500 md:absolute md:inset-0 md:h-auto",
           ready ? "opacity-100" : "opacity-0",
         )}
       >
@@ -97,7 +97,7 @@ export function FurnitureHero() {
             const index = w.slug ? ITEMS.findIndex((p) => p.slug === w.slug) : -1;
             const isShown = index === shown;
             return (
-              <span key={w.text} className="animate-fade-up" style={{ animationDelay: `${80 + i * 35}ms` }}>
+              <span key={w.text} className="animate-fade-up" style={{ animationDelay: `${i * 15}ms` }}>
                 {index < 0 ? (
                   <span className="mr-[0.15em] opacity-20">{w.text}.</span>
                 ) : (

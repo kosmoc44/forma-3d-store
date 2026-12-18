@@ -7,7 +7,7 @@ import type { Product } from "@/lib/products";
 import { categoryLabel } from "@/lib/products";
 import { formatPrice, cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
-import { ProductThumb } from "@/components/three/product-thumb";
+import { ProductThumb } from "@/components/three/lazy";
 import { Badge } from "@/components/ui/badge";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {

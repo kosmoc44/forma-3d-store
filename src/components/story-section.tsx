@@ -29,6 +29,13 @@ export function StorySection() {
   const [step, setStep] = useState(0);
   const [colorIndex, setColorIndex] = useState(0);
   const active = useInView(section, "200px");
+  // Start the scene about a screen early and keep it once made: making a WebGL scene
+  // again each time it scrolls into view cost a long pause before the sofa showed up.
+  const near = useInView(section, "100% 0px");
+  const [made, setMade] = useState(false);
+  useEffect(() => {
+    if (near) setMade(true);
+  }, [near]);
 
   useEffect(() => {
     let raf = 0;
@@ -63,7 +70,7 @@ export function StorySection() {
   return (
     <section ref={section} className="relative mt-24 h-[320vh] bg-[#15120f] text-white" aria-label="The Halden sofa in 3D">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="absolute inset-0">{active && <StoryScene progress={progress} variant={color.variant!} active={active} />}</div>
+        <div className="absolute inset-0">{made && <StoryScene progress={progress} variant={color.variant!} active={active} />}</div>
 
         <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 sm:px-6 lg:justify-center lg:pb-0">
           <div className="relative min-h-[12.5rem] max-w-sm sm:min-h-[13rem]">
