@@ -61,7 +61,7 @@ export default function Home() {
               >
                 <span>
                   <span className="block font-medium">{c.label}</span>
-                  <span className="text-sm text-muted-foreground">{count} items</span>
+                  <span className="text-sm text-muted-foreground">{count} {count === 1 ? "item" : "items"}</span>
                 </span>
                 <ArrowRight className="size-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
