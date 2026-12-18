@@ -16,7 +16,9 @@ export function SiteFooter() {
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-medium">3D</p>
-          <p className="text-muted-foreground">Every product is modelled in code from simple shapes. No downloaded 3D files.</p>
+          <p className="text-muted-foreground">
+            Product models: <a className="underline hover:text-foreground" href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> (CC0 and CC BY 4.0, by Eric Chadwick and others). 3D scenes based on <a className="underline hover:text-foreground" href="https://github.com/pmndrs/examples">pmndrs examples</a> (MIT). Details in CREDITS.md.
+          </p>
         </div>
       </div>
     </footer>

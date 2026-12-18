@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
 
 const nav = [
   { href: "/shop", label: "Shop all" },
+  { href: "/shop?category=seating", label: "Seating" },
   { href: "/shop?category=lighting", label: "Lighting" },
-  { href: "/shop?category=furniture", label: "Furniture" },
-  { href: "/shop?category=audio", label: "Audio" },
+  { href: "/shop?category=tableware", label: "Tableware" },
 ];
 
 export function SiteHeader() {

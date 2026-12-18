@@ -29,7 +29,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         style={{ background: `radial-gradient(120% 90% at 50% 20%, color-mix(in oklab, ${color.hex} 16%, var(--card)), var(--muted))` }}
         aria-label={`${product.name}, ${formatPrice(product.price)}`}
       >
-        <ProductThumb kind={product.model} color={color.hex} accent={product.accent} hovered={hovered} />
+        <ProductThumb kind={product.model} variant={color.variant} hovered={hovered} />
         <div className="absolute left-3 top-3 z-[31] flex gap-1.5">
           {product.isNew && <Badge>New</Badge>}
           {product.compareAt && <Badge className="bg-accent text-accent-foreground">Sale</Badge>}

@@ -8,20 +8,22 @@ import { getProduct } from "@/lib/products";
 import { useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/utils";
 
+const SOFA = getProduct("halden-velvet-sofa")!;
+
 const StoryScene = dynamic(() => import("./three/story-scene"), { ssr: false });
 
 const STEPS = [
-  { kicker: "01 — Turn it", title: "See every side before it arrives.", text: "Scroll and the Arc chair turns a full circle. On every product page you can drag it yourself." },
-  { kicker: "02 — Recolour it", title: "Try each colour on the real shape.", text: "Oat, Moss, Rust. The fabric, the light and the shadow change with it, not just a flat swatch." },
-  { kicker: "03 — Look inside", title: "Know what it is made of.", text: "Solid oak legs, a bouclé seat and a curved back that holds you. Pulled apart so you can see each piece." },
+  { kicker: "01 — Turn it", title: "See every side before it arrives.", text: "Scroll and the Halden sofa turns a full circle. On every product page you can drag it yourself." },
+  { kicker: "02 — Recolour it", title: "Try each velvet on the real shape.", text: "Five colours of the same sofa. The sheen and the shadows change with the fabric, not just a flat swatch." },
+  { kicker: "03 — Look closer", title: "See the velvet up close.", text: "Move in and the pile of the fabric catches the light, right down to the brass caps on the legs." },
 ];
 
 /**
  * A pinned 3D story: the section is three screens tall, the scene stays in place,
- * and scroll position drives the chair: a turn, then colours, then an exploded view.
+ * and scroll position drives the sofa: a turn, then its five velvets, then a close-up.
  */
 export function StorySection() {
-  const chair = getProduct("arc-lounge-chair")!;
+
   const section = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const [step, setStep] = useState(0);
@@ -39,7 +41,8 @@ export function StorySection() {
       const p = Math.min(Math.max(-r.top / total, 0), 1);
       progress.current = p;
       setStep(p < 0.33 ? 0 : p < 0.66 ? 1 : 2);
-      const c = p < 0.44 ? 0 : p < 0.55 ? 1 : 2;
+      const n = SOFA.colors.length;
+      const c = p < 0.36 ? 0 : Math.min(n - 1, Math.floor(((p - 0.36) / 0.28) * n));
       setColorIndex(c);
     };
     const onScroll = () => {
@@ -55,12 +58,12 @@ export function StorySection() {
     };
   }, []);
 
-  const color = chair.colors[colorIndex];
+  const color = SOFA.colors[colorIndex];
 
   return (
-    <section ref={section} className="relative mt-24 h-[320vh] bg-[#15120f] text-white" aria-label="The Arc chair in 3D">
+    <section ref={section} className="relative mt-24 h-[320vh] bg-[#15120f] text-white" aria-label="The Halden sofa in 3D">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="absolute inset-0">{active && <StoryScene progress={progress} color={color.hex} active={active} />}</div>
+        <div className="absolute inset-0">{active && <StoryScene progress={progress} variant={color.variant!} active={active} />}</div>
 
         <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 sm:px-6 lg:justify-center lg:pb-0">
           <div className="relative min-h-[12.5rem] max-w-sm sm:min-h-[13rem]">
@@ -78,7 +81,7 @@ export function StorySection() {
                 <p className="mt-3 text-white/70 text-pretty">{s.text}</p>
                 {i === 1 && (
                   <p className="mt-4 flex items-center gap-2 text-sm text-white/80">
-                    {chair.colors.map((c, k) => (
+                    {SOFA.colors.map((c, k) => (
                       <span
                         key={c.name}
                         className={cn("size-4 rounded-full border border-white/30 transition", k === colorIndex && "ring-2 ring-white ring-offset-2 ring-offset-[#15120f]")}
@@ -89,8 +92,8 @@ export function StorySection() {
                   </p>
                 )}
                 {i === 2 && (
-                  <Link href={`/product/${chair.slug}`} className="pointer-events-auto mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/90">
-                    Open the Arc chair <ArrowRight className="size-4" />
+                  <Link href={`/product/${SOFA.slug}`} className="pointer-events-auto mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/90">
+                    Open the Halden sofa <ArrowRight className="size-4" />
                   </Link>
                 )}
               </div>

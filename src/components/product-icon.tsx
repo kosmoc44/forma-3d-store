@@ -1,20 +1,17 @@
-import { Armchair, Coffee, Flower2, Headphones, Lamp, LampCeiling, Speaker, Clock, Table2, Library, Soup, Sprout } from "lucide-react";
+import { Armchair, Coffee, Lamp, LampWallUp, Sofa, Sprout, CakeSlice, Circle } from "lucide-react";
 import type { ModelKind } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
 const icons: Record<ModelKind, typeof Lamp> = {
-  lamp: Lamp,
-  pendant: LampCeiling,
-  vase: Flower2,
-  planter: Sprout,
-  clock: Clock,
-  speaker: Speaker,
-  headphones: Headphones,
-  chair: Armchair,
-  sideTable: Table2,
-  shelf: Library,
-  mug: Coffee,
-  bowl: Soup,
+  "velvet-sofa": Sofa,
+  "lounge-chair": Armchair,
+  "damask-chair": Armchair,
+  "silk-pouf": Circle,
+  "prism-lamp": Lamp,
+  "barn-lamp": LampWallUp,
+  "potted-plant": Sprout,
+  teacup: Coffee,
+  "olive-dish": CakeSlice,
 };
 
 /** Small flat preview used in the cart and checkout, where a live 3D view would be overkill. */
