@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Quantity } from "@/components/ui/quantity";
 import { ProductSwatch } from "./product-icon";
+import { getLenis } from "./smooth-scroll";
 
 export function CartDrawer() {
   const mounted = useMounted();
@@ -21,9 +22,11 @@ export function CartDrawer() {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    getLenis()?.stop();
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      getLenis()?.start();
       window.removeEventListener("keydown", onKey);
     };
   }, [isOpen, close]);
@@ -34,7 +37,7 @@ export function CartDrawer() {
   const progress = Math.min(subtotal / FREE_SHIPPING_FROM, 1) * 100;
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Shopping cart">
+    <div className="fixed inset-0 z-50" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Shopping cart">
       <button className="absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-fade-up" onClick={close} aria-label="Close cart" tabIndex={-1} />
       <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-background shadow-2xl animate-slide-in">
         <div className="flex items-center justify-between border-b px-5 py-4">
