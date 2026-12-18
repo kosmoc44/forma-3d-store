@@ -3,7 +3,8 @@
 import { Suspense, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Bloom, EffectComposer, N8AO, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Pause, Play, RotateCcw, Hand } from "lucide-react";
 import type { ModelKind } from "@/lib/products";
 import { ProductModel } from "./models";
@@ -47,7 +48,8 @@ export default function ProductViewer({ kind, color, accent }: { kind: ModelKind
           <StudioLights shadowResolution={small ? 512 : 1024} />
           <EffectComposer multisampling={small ? 0 : 4} enableNormalPass={false}>
             <N8AO aoRadius={0.6} intensity={small ? 1.5 : 2.2} distanceFalloff={1} halfRes={small} quality={small ? "performance" : "medium"} />
-            <Bloom mipmapBlur luminanceThreshold={1} intensity={0.7} radius={0.7} />
+            <Bloom mipmapBlur luminanceThreshold={1.6} intensity={0.6} radius={0.7} />
+            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
             <Vignette offset={0.3} darkness={0.35} />
           </EffectComposer>
         </Suspense>

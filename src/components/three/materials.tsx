@@ -195,8 +195,8 @@ export function Knit({ color, repeatBy = 10 }: { color: string; repeatBy?: numbe
     <meshPhysicalMaterial
       color={color}
       roughness={0.95}
-      sheen={0.6}
-      sheenRoughness={0.8}
+      sheen={0.3}
+      sheenRoughness={0.85}
       sheenColor={sheenColor}
       normalMap={normal}
       normalScale={[0.8, 0.8]}
