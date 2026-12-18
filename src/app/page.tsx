@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Box, RotateCcw, Truck, ShieldCheck } from "lucide-react";
 import { products, categories } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
-import { HeroView } from "@/components/three/hero-view";
+import { HeroShowcase } from "@/components/three/hero-showcase";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function Home() {
@@ -30,11 +30,8 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <div
-          className="relative aspect-[5/4] w-full overflow-hidden rounded-[2rem] animate-fade-in"
-          style={{ background: "radial-gradient(90% 80% at 50% 30%, color-mix(in oklab, var(--accent) 14%, var(--card)), var(--muted))" }}
-        >
-          <HeroView />
+        <div className="animate-fade-in">
+          <HeroShowcase />
         </div>
       </section>
 
