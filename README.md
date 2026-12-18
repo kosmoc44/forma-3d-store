@@ -7,6 +7,9 @@ Built as a portfolio project with Next.js, TypeScript and React Three Fiber.
 
 ## Features
 
+- **Cinematic hero** — a dark studio stage with a reflective floor, a glowing plinth, bloom and ambient occlusion. Products swap with a smooth spin-and-scale and the camera follows the pointer.
+- **Studio-quality rendering** — real HDRI studio light (CC0, Poly Haven), ACES tone mapping and post-processing (N8AO, bloom, vignette) via `@react-three/postprocessing`, with lighter settings on phones.
+- **Real-looking materials made in code** — procedural canvas textures for bouclé fabric, speaker knit, wood grain, brushed metal and speckled glaze, used with physical materials (sheen, clearcoat).
 - **Live 3D on every product page** — drag to rotate, scroll or pinch to zoom, auto-rotate toggle, reset view.
 - **Colour variants repaint the 3D model** instantly, on the product page and right on catalog cards.
 - **Catalog with live 3D cards** — twelve products spin in one shared WebGL canvas (`drei` `<View>`), so the grid stays fast and never hits the browser's WebGL context limit.
@@ -14,14 +17,14 @@ Built as a portfolio project with Next.js, TypeScript and React Three Fiber.
 - **Cart** in a slide-over drawer and on its own page, saved in `localStorage`, with quantity controls and a free-shipping progress bar.
 - **Checkout** with form validation and delivery options, ending on an order confirmation page. No real payment is taken.
 - **Light and dark theme**, responsive layout from phone to desktop, keyboard and screen-reader friendly controls.
-- **No downloaded 3D files** — every model (lamp, chair, speaker, clock with real-time hands…) is built in code from simple shapes, and the studio lighting is generated in the scene.
+- **No downloaded 3D models** — every product (lamp, chair, speaker, clock with real-time hands…) is built in code; the only asset is one small studio HDRI.
 
 ## Tech stack
 
 | Area | Tools |
 | --- | --- |
 | Framework | Next.js 15 (App Router, static generation), React 19, TypeScript |
-| 3D | three.js, @react-three/fiber, @react-three/drei |
+| 3D | three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing |
 | Styling | Tailwind CSS v4, shadcn-style components, class-variance-authority |
 | State | Zustand with `persist` |
 | Icons | lucide-react |
@@ -55,3 +58,4 @@ src/
 ## Notes
 
 Forma is a made-up brand. Products, prices and reviews are sample data.
+The studio HDRI is from [Poly Haven](https://polyhaven.com) (CC0), via `@pmndrs/assets`.
