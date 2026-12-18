@@ -91,7 +91,7 @@ function Rig({ progress }: { progress: MutableRefObject<number> }) {
     p.current = THREE.MathUtils.damp(p.current, progress.current, 4, d);
     const t = p.current;
     const narrow = size.width < size.height;
-    const dist = (narrow ? 7.4 : 5.6) + smooth(0.66, 0.95, t) * 1.1 - smooth(0.33, 0.6, t) * 0.6;
+    const dist = (narrow ? 8.4 : 5.6) + smooth(0.66, 0.95, t) * (narrow ? 2.4 : 1.6) - smooth(0.33, 0.6, t) * 0.6;
     const height = 1.6 + smooth(0.66, 0.95, t) * 0.6 + pointer.y * 0.2;
     const side = narrow ? 0 : -1.15;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, side + pointer.x * 0.5, 3, d);
@@ -127,7 +127,7 @@ export default function StoryScene({
       <color attach="background" args={[BG]} />
       <Suspense fallback={null}>
         <Rig progress={progress} />
-        <spotLight position={[2.5, 6, 3]} angle={0.4} penumbra={1} intensity={60} color="#ffe6cc" decay={2} />
+        <spotLight position={[2.5, 6, 3]} angle={0.4} penumbra={1} intensity={30} color="#ffe6cc" decay={2} />
         <ExplodedChair progress={progress} color={color} />
         <ColorRipple color={color} />
         <StudioLights shadowOpacity={0.75} shadowScale={7} shadowResolution={small ? 256 : 512} />

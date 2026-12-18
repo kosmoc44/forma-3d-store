@@ -174,12 +174,12 @@ function tint(color: string, amount: number) {
 
 export function Fabric({ color, repeatBy = 4, side }: { color: string; repeatBy?: number; side?: THREE.Side }) {
   const normal = useMemo(() => repeat(fabricNormal(), repeatBy), [repeatBy]);
-  const sheenColor = useMemo(() => tint(color, 0.5), [color]);
+  const sheenColor = useMemo(() => tint(color, 0.2), [color]);
   return (
     <meshPhysicalMaterial
       color={color}
       roughness={0.92}
-      sheen={1}
+      sheen={0.7}
       sheenRoughness={0.6}
       sheenColor={sheenColor}
       normalMap={normal}
