@@ -70,7 +70,7 @@ export function ProductDetail({ product }: { product: Product }) {
             transition: "background 400ms ease",
           }}
         >
-          <ProductViewer kind={product.model} color={color.hex} accent={product.accent} />
+          <ProductViewer kind={product.model} variant={color.variant} />
           <div className="pointer-events-none absolute left-4 top-4 flex gap-1.5">
             <Badge>3D</Badge>
             {product.isNew && <Badge>New</Badge>}
