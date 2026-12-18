@@ -39,13 +39,18 @@ function Stage({
   onReady: () => void;
 }) {
   const mid = useModelHeight(kind, FIT) / 2;
+  // AccumulativeShadows remembers the materials it saw when it last rendered and puts them back
+  // on every frame. After a colour change Stage renders again: the model puts the new materials
+  // back first (its layout effect runs before the shadows' one), then the shadows start over.
+  const [paint, setPaint] = useState(0);
+  const onMaterials = useCallback(() => setPaint((n) => n + 1), []);
   useEffect(() => {
     const t = setTimeout(onReady, 120);
     return () => clearTimeout(t);
   }, [onReady]);
   return (
     <>
-      <ProductModel kind={kind} variant={variant} fit={FIT} rotation={[0, -0.5, 0]} />
+      <ProductModel kind={kind} variant={variant} fit={FIT} rotation={[0, -0.5, 0]} onMaterials={onMaterials} repaint={paint} />
       <AccumulativeShadows
         key={kind}
         temporal

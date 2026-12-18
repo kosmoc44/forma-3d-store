@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -116,6 +116,8 @@ export function ProductModel({
   kind,
   variant,
   fit = 1.6,
+  onMaterials,
+  repaint,
   ...props
 }: {
   kind: ModelKind;
@@ -123,6 +125,10 @@ export function ProductModel({
   variant?: string;
   /** The longest side of the model is scaled to this many units, bottom resting on y = 0. */
   fit?: number;
+  /** Called after the colour variant's materials are on the model. */
+  onMaterials?: () => void;
+  /** Change this to put the chosen materials back on (see ProductViewer). */
+  repaint?: number;
 } & Omit<React.ComponentProps<"group">, "children">) {
   const gltf = useProductGLTF(kind);
   const info = prepare(gltf);
@@ -137,6 +143,7 @@ export function ProductModel({
     return c;
   }, [info]);
   const scale = fit / Math.max(info.size.x, info.size.y, info.size.z);
+  const chosen = useRef(new Map<THREE.Mesh, THREE.Material | THREE.Material[]>());
 
   useEffect(() => {
     const index = variant ? info.variantNames.indexOf(variant) : -1;
@@ -148,14 +155,20 @@ export function ProductModel({
         const mappings = mesh.userData.gltfExtensions?.KHR_materials_variants?.mappings as VariantMapping[] | undefined;
         const hit = mappings?.find((m) => m.variants.includes(index));
         mesh.material = (hit && materials?.get(hit.material)) || defaultMaterials.get(clone)!.get(mesh)!;
+        chosen.current.set(mesh, mesh.material);
       });
+      onMaterials?.();
     };
     if (index < 0) apply();
     else loadVariant(gltf, index).then((m) => !cancelled && apply(m));
     return () => {
       cancelled = true;
     };
-  }, [clone, gltf, info, variant]);
+  }, [clone, gltf, info, variant, onMaterials]);
+
+  useLayoutEffect(() => {
+    chosen.current.forEach((material, mesh) => (mesh.material = material));
+  }, [repaint]);
 
   return (
     <group {...props}>

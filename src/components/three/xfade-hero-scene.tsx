@@ -16,7 +16,7 @@
  * and a contact shadow, and the quad applies tone mapping and sRGB output.
  */
 
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PerspectiveCamera, ScreenQuad, useFBO } from "@react-three/drei";
 import * as THREE from "three";
@@ -124,16 +124,24 @@ function Model({ kind, entering }: { kind: ModelKind; entering: boolean }) {
   );
 }
 
+/** Tells the parent that everything above it inside the same Suspense has loaded. */
+function Mounted({ onMount }: { onMount: () => void }) {
+  useEffect(() => onMount(), [onMount]);
+  return null;
+}
+
 function RenderScene({
   target,
   kind,
   entering,
   camRef,
+  onLoaded,
 }: {
   target: THREE.WebGLRenderTarget;
   kind: ModelKind;
   entering: boolean;
   camRef: RefObject<THREE.PerspectiveCamera | null>;
+  onLoaded: () => void;
 }) {
   const scene = useMemo(() => new THREE.Scene(), []);
   useFrame(({ gl }) => {
@@ -152,6 +160,7 @@ function RenderScene({
       </Environment>
       <Suspense fallback={null}>
         <Model kind={kind} entering={entering} />
+        <Mounted onMount={onLoaded} />
       </Suspense>
       <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={5} blur={2.4} far={2} resolution={512} color="#3a2c20" />
     </>,
@@ -176,15 +185,21 @@ function Models({ shownIndex, kinds, onReady }: { shownIndex: number; kinds: Mod
   const targets = [t0, t1];
   const camRef = useRef<THREE.PerspectiveCamera>(null);
 
+  // Fetch the rest only once the first product is on screen, so it is not slowed down by the others.
+  const [loaded, setLoaded] = useState(false);
+  const loadedAt = useRef(-1);
+  const markLoaded = useCallback(() => setLoaded(true), []);
   useEffect(() => {
-    kinds.forEach(preloadProduct);
-  }, [kinds]);
+    if (loaded) kinds.forEach(preloadProduct);
+  }, [kinds, loaded]);
 
   const ready = useRef(false);
   useFrame((state) => {
     state.gl.setRenderTarget(null);
     state.gl.render(state.scene, state.camera);
-    if (!ready.current && state.clock.elapsedTime > 0.3) {
+    // Fade the canvas in a moment after the first product has actually loaded.
+    if (loaded && loadedAt.current < 0) loadedAt.current = state.clock.elapsedTime;
+    if (!ready.current && loadedAt.current >= 0 && state.clock.elapsedTime - loadedAt.current > 0.3) {
       ready.current = true;
       onReady?.();
     }
@@ -197,7 +212,7 @@ function Models({ shownIndex, kinds, onReady }: { shownIndex: number; kinds: Mod
         <CrossFadeMaterial t0={t0.texture} t1={t1.texture} shown={shownTxt} />
       </ScreenQuad>
       {targets.map((target, i) => (
-        <RenderScene key={i} target={target} kind={kinds[idxesInScenes[i]]} entering={i === shownTxt} camRef={camRef} />
+        <RenderScene key={i} target={target} kind={kinds[idxesInScenes[i]]} entering={i === shownTxt} camRef={camRef} onLoaded={markLoaded} />
       ))}
     </>
   );
