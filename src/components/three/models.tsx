@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { ModelKind } from "@/lib/products";
+import { Fabric, Glaze, Glow, Knit, Matte, Metal, Soft, Wood } from "./materials";
 
 /**
  * Every product is modelled in code from simple shapes,
@@ -25,12 +26,26 @@ function useLathe(profile: [number, number][], segments = SEG) {
   }, [profile, segments]);
 }
 
-function Matte({ color, roughness = 0.6, metalness = 0 }: { color: string; roughness?: number; metalness?: number }) {
-  return <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />;
-}
-
-function Metal({ color }: { color: string }) {
-  return <meshStandardMaterial color={color} roughness={0.28} metalness={0.85} />;
+/** A leaf: a flat outline, gently curled along its length. */
+function useLeaf() {
+  return useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.quadraticCurveTo(0.16, 0.25, 0.02, 0.62);
+    shape.lineTo(0, 0.66);
+    shape.lineTo(-0.02, 0.62);
+    shape.quadraticCurveTo(-0.16, 0.25, 0, 0);
+    const geo = new THREE.ShapeGeometry(shape, 16);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      // curl forward along the length and cup slightly across the width
+      pos.setZ(i, y * y * 0.55 - Math.abs(x) * 0.35);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
 }
 
 /* ---------- Lighting ---------- */
@@ -40,24 +55,29 @@ function Lamp({ color, accent }: ModelProps) {
     <group>
       <mesh position={[0, 0.05, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.5, 0.55, 0.1, SEG]} />
-        <Matte color={color} roughness={0.45} />
+        <Glaze color={color} />
       </mesh>
       <mesh position={[0, 0.75, 0]} castShadow>
         <cylinderGeometry args={[0.035, 0.035, 1.3, 24]} />
-        <Metal color={accent} />
+        <Metal color={accent} polished />
       </mesh>
       <mesh position={[0, 1.38, 0]} castShadow>
         <sphereGeometry args={[0.62, SEG, 32, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color={color} roughness={0.45} side={THREE.DoubleSide} />
+        <Glaze color={color} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 1.42, 0]}>
         <sphereGeometry args={[0.14, 32, 16]} />
-        <meshStandardMaterial color="#fff2d6" emissive="#ffd9a0" emissiveIntensity={2.2} toneMapped={false} />
+        <Glow intensity={4} />
       </mesh>
       <mesh position={[0, 1.38, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.62, 0.012, 12, SEG]} />
-        <Metal color={accent} />
+        <torusGeometry args={[0.62, 0.014, 12, SEG]} />
+        <Metal color={accent} polished />
       </mesh>
+      <mesh position={[0, 0.11, 0]}>
+        <cylinderGeometry args={[0.07, 0.08, 0.04, 24]} />
+        <Metal color={accent} polished />
+      </mesh>
+      <pointLight position={[0, 1.3, 0]} color="#ffcf8a" intensity={1.2} distance={2.5} decay={2} />
     </group>
   );
 }
@@ -79,18 +99,18 @@ function Pendant({ color, accent }: ModelProps) {
     <group position={[0, 0.15, 0]}>
       <mesh position={[0, 2.5, 0]}>
         <cylinderGeometry args={[0.012, 0.012, 3.2, 8]} />
-        <Matte color={accent} roughness={0.8} />
+        <Soft color={accent} roughness={0.8} />
       </mesh>
       <mesh position={[0, 0.85, 0]} geometry={shade} castShadow>
-        <meshStandardMaterial color={color} roughness={0.35} metalness={0.2} side={THREE.DoubleSide} />
+        <Matte color={color} roughness={0.55} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 0.9, 0]}>
         <cylinderGeometry args={[0.12, 0.12, 0.1, 32]} />
-        <Metal color={accent} />
+        <Metal color={accent} polished />
       </mesh>
       <mesh position={[0, 0.8, 0]}>
         <sphereGeometry args={[0.13, 32, 16]} />
-        <meshStandardMaterial color="#fff2d6" emissive="#ffd9a0" emissiveIntensity={2.4} toneMapped={false} />
+        <Glow intensity={4} />
       </mesh>
     </group>
   );
@@ -116,7 +136,7 @@ function Vase({ color }: ModelProps) {
   const geo = useLathe(profile, 96);
   return (
     <mesh geometry={geo} castShadow receiveShadow>
-      <meshPhysicalMaterial color={color} roughness={0.35} clearcoat={0.6} clearcoatRoughness={0.25} />
+      <Glaze color={color} gloss={0.9} />
     </mesh>
   );
 }
@@ -133,10 +153,11 @@ function Planter({ color, accent }: ModelProps) {
       return pts;
     }, []),
   );
+  const leaf = useLeaf();
   const leaves = useMemo(
     () =>
-      Array.from({ length: 9 }, (_, i) => {
-        const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.3;
+      Array.from({ length: 11 }, (_, i) => {
+        const a = (i / 11) * Math.PI * 2 + (i % 2) * 0.3;
         const tilt = 0.35 + (i % 3) * 0.15;
         return { a, tilt, h: 0.75 + (i % 3) * 0.18 };
       }),
@@ -145,17 +166,23 @@ function Planter({ color, accent }: ModelProps) {
   return (
     <group>
       <mesh geometry={pot} castShadow receiveShadow>
-        <Matte color={color} roughness={0.8} />
+        <Matte color={color} roughness={0.85} />
       </mesh>
       <mesh position={[0, 0.85, 0]}>
-        <cylinderGeometry args={[0.58, 0.58, 0.02, 48]} />
-        <Matte color="#4a3a2c" roughness={1} />
+        <cylinderGeometry args={[0.6, 0.6, 0.02, 48]} />
+        <Fabric color="#3d3026" repeatBy={6} />
       </mesh>
       {leaves.map((l, i) => (
-        <group key={i} position={[0, 0.85, 0]} rotation={[0, l.a, 0]}>
-          <mesh position={[0, l.h / 2, 0.12]} rotation={[l.tilt, 0, 0]} castShadow scale={[1, 1, 0.35]}>
-            <capsuleGeometry args={[0.09, l.h, 6, 12]} />
-            <Matte color={accent} roughness={0.55} />
+        <group key={i} position={[0, 0.84, 0]} rotation={[0, l.a, 0]}>
+          <mesh geometry={leaf} rotation={[l.tilt, 0, 0]} scale={l.h * 1.45} castShadow>
+            <meshPhysicalMaterial
+              color={i % 2 ? accent : "#4d7a43"}
+              roughness={0.45}
+              sheen={0.4}
+              sheenColor="#d9f2c6"
+              clearcoat={0.3}
+              side={THREE.DoubleSide}
+            />
           </mesh>
         </group>
       ))}
@@ -181,11 +208,11 @@ function Clock({ color, accent }: ModelProps) {
     <group position={[0, 1, 0]}>
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
         <cylinderGeometry args={[0.8, 0.8, 0.22, SEG]} />
-        <Matte color={color} roughness={0.4} />
+        <Glaze color={color} />
       </mesh>
       <mesh position={[0, 0, 0.112]}>
         <circleGeometry args={[0.7, SEG]} />
-        <Matte color="#f7f4ee" roughness={0.7} />
+        <Matte color="#f7f4ee" roughness={0.8} />
       </mesh>
       {ticks.map((a, i) => (
         <mesh key={i} position={[Math.sin(a) * 0.6, Math.cos(a) * 0.6, 0.12]} rotation={[0, 0, -a]}>
@@ -199,16 +226,20 @@ function Clock({ color, accent }: ModelProps) {
       <HandPivot refObj={second} length={0.6} width={0.012} z={0.16} color="#e0533d" />
       <mesh position={[0, 0, 0.17]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.035, 0.035, 0.03, 24]} />
-        <Metal color="#d0d0d0" />
+        <Metal color="#d0d0d0" polished />
+      </mesh>
+      <mesh position={[0, 0, 0.11]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.72, 0.02, 12, SEG]} />
+        <Metal color="#d8d2c6" polished />
       </mesh>
       {/* stand */}
       <mesh position={[-0.35, -0.78, -0.05]} rotation={[0, 0, 0.35]} castShadow>
         <cylinderGeometry args={[0.025, 0.025, 0.55, 12]} />
-        <Metal color={accent} />
+        <Metal color="#cfc8bb" polished />
       </mesh>
       <mesh position={[0.35, -0.78, -0.05]} rotation={[0, 0, -0.35]} castShadow>
         <cylinderGeometry args={[0.025, 0.025, 0.55, 12]} />
-        <Metal color={accent} />
+        <Metal color="#cfc8bb" polished />
       </mesh>
     </group>
   );
@@ -249,15 +280,19 @@ function Speaker({ color, accent }: ModelProps) {
       </mesh>
       <mesh position={[0, 0.85, 0]} castShadow>
         <sphereGeometry args={[0.75, SEG, SEG]} />
-        <meshStandardMaterial color={color} roughness={0.95} />
+        <Knit color={color} repeatBy={14} />
       </mesh>
-      <mesh position={[0, 0.85, 0]} rotation={[0, 0, 0.25]}>
+      <mesh position={[0, 0.85, 0]} rotation={[0, 0, 0.25]} castShadow>
         <torusGeometry args={[0.86, 0.035, 16, 96]} />
-        <Metal color={accent} />
+        <Metal color={accent} polished />
       </mesh>
-      <mesh position={[0, 1.6, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 0.02, 32]} />
-        <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.6} roughness={0.4} />
+      <mesh position={[0, 1.59, 0]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.03, 32]} />
+        <Soft color="#1f2023" roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 1.607, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.1, 0.12, 48]} />
+        <meshStandardMaterial color="#ffffff" emissive="#bfe6ff" emissiveIntensity={2.5} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -268,21 +303,25 @@ function Headphones({ color, accent }: ModelProps) {
     <group position={[0, -0.12, 0]} rotation={[0, 0.5, 0]}>
       <mesh position={[0, 0.75, 0]} castShadow>
         <torusGeometry args={[0.62, 0.06, 20, 64, Math.PI]} />
-        <Matte color={color} roughness={0.5} />
+        <Soft color={color} />
+      </mesh>
+      <mesh position={[0, 0.75, 0]}>
+        <torusGeometry args={[0.62, 0.065, 20, 64, Math.PI * 0.5]} />
+        <Fabric color="#2a2a2d" repeatBy={8} />
       </mesh>
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 0.66, 0.55, 0]}>
           <mesh position={[0, 0.2, 0]}>
             <cylinderGeometry args={[0.03, 0.03, 0.3, 12]} />
-            <Metal color={accent} />
+            <Metal color={accent} polished />
           </mesh>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
             <capsuleGeometry args={[0.28, 0.08, 12, 32]} />
-            <Matte color={color} roughness={0.45} />
+            <Soft color={color} />
           </mesh>
           <mesh position={[-side * 0.1, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
             <torusGeometry args={[0.2, 0.08, 16, 40]} />
-            <Matte color="#2a2a2d" roughness={0.9} />
+            <Fabric color="#2a2a2d" repeatBy={3} />
           </mesh>
         </group>
       ))}
@@ -304,16 +343,19 @@ function Chair({ color, accent }: ModelProps) {
       {legs.map(([x, , z], i) => (
         <mesh key={i} position={[x, 0.25, z]} rotation={[z > 0 ? 0.15 : -0.15, 0, x > 0 ? -0.12 : 0.12]} castShadow>
           <cylinderGeometry args={[0.04, 0.028, 0.55, 16]} />
-          <Matte color={accent} roughness={0.55} />
+          <Wood color={accent} />
         </mesh>
       ))}
       <RoundedBox args={[1.45, 0.32, 1.2]} radius={0.14} smoothness={6} position={[0, 0.66, 0.05]} castShadow receiveShadow>
-        <meshStandardMaterial color={color} roughness={0.95} />
+        <Fabric color={color} repeatBy={3} />
       </RoundedBox>
-      <mesh position={[0, 0.95, -0.15]} rotation={[0.1, 0, 0]} castShadow>
-        <torusGeometry args={[0.62, 0.17, 24, 64, Math.PI]} />
-        <meshStandardMaterial color={color} roughness={0.95} />
+      <mesh position={[0, 0.95, -0.15]} rotation={[0.1, 0, 0]} castShadow receiveShadow>
+        <torusGeometry args={[0.62, 0.17, 32, 96, Math.PI]} />
+        <Fabric color={color} repeatBy={6} />
       </mesh>
+      <RoundedBox args={[1.15, 0.12, 0.95]} radius={0.06} smoothness={4} position={[0, 0.86, 0.08]} castShadow receiveShadow>
+        <Fabric color={color} repeatBy={3} />
+      </RoundedBox>
     </group>
   );
 }
@@ -323,7 +365,7 @@ function SideTable({ color, accent }: ModelProps) {
     <group>
       <mesh position={[0, 1.3, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.8, 0.8, 0.08, SEG]} />
-        <Matte color={color} roughness={0.5} />
+        <Wood color={color} />
       </mesh>
       {[0, 1, 2].map((i) => {
         const a = (i / 3) * Math.PI * 2;
@@ -357,23 +399,23 @@ function Shelf({ color, accent }: ModelProps) {
       {[0, 0.8, 1.6].map((y) => (
         <mesh key={`h${y}`} position={[0, y, 0]} castShadow receiveShadow>
           <boxGeometry args={[w, t, d]} />
-          <Matte color={color} roughness={0.7} />
+          <Wood color={color} repeatBy={1} />
         </mesh>
       ))}
       {[-w / 2 + t / 2, 0, w / 2 - t / 2].map((x) => (
         <mesh key={`v${x}`} position={[x, 0.8, 0]} castShadow>
           <boxGeometry args={[t, 1.6, d]} />
-          <Matte color={color} roughness={0.7} />
+          <Wood color={color} />
         </mesh>
       ))}
       {/* small objects on the shelf */}
       <mesh position={[-0.4, 0.2, 0]} castShadow>
         <sphereGeometry args={[0.16, 32, 16]} />
-        <Matte color={accent} roughness={0.4} />
+        <Glaze color={accent} />
       </mesh>
       <mesh position={[0.4, 0.98, 0]} castShadow>
         <cylinderGeometry args={[0.12, 0.15, 0.32, 32]} />
-        <Matte color="#2f3a4a" roughness={0.5} />
+        <Glaze color="#2f3a4a" />
       </mesh>
       {[0, 1, 2, 3].map((i) => (
         <mesh key={i} position={[0.22 + i * 0.09, 0.22 + (i % 2) * 0.01, 0]} rotation={[0, 0, i === 3 ? -0.2 : 0]}>
@@ -406,7 +448,7 @@ function Mug({ color, accent }: ModelProps) {
   return (
     <group scale={1.2}>
       <mesh geometry={body} castShadow receiveShadow>
-        <meshStandardMaterial color={color} roughness={0.75} side={THREE.DoubleSide} />
+        <Glaze color={color} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 0.95, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.46, 48]} />
@@ -414,7 +456,7 @@ function Mug({ color, accent }: ModelProps) {
       </mesh>
       <mesh position={[0.52, 0.52, 0]} rotation={[0, 0, -Math.PI / 2]} castShadow>
         <torusGeometry args={[0.26, 0.06, 16, 40, Math.PI]} />
-        <meshStandardMaterial color={accent === "#f1e8d6" ? color : accent} roughness={0.75} />
+        <Glaze color={accent === "#f1e8d6" ? color : accent} />
       </mesh>
     </group>
   );
@@ -450,7 +492,7 @@ function Bowl({ color, accent }: ModelProps) {
   return (
     <group scale={1.4}>
       <mesh geometry={outer} castShadow receiveShadow>
-        <meshPhysicalMaterial color={color} roughness={0.4} clearcoat={0.4} side={THREE.DoubleSide} />
+        <Glaze color={color} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 0.575, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.975, 0.025, 12, 96]} />
@@ -459,7 +501,7 @@ function Bowl({ color, accent }: ModelProps) {
       {fruit.map((f, i) => (
         <mesh key={i} position={f.p as unknown as [number, number, number]} castShadow>
           <sphereGeometry args={[f.r, 32, 16]} />
-          <meshStandardMaterial color={f.c} roughness={0.35} />
+          <meshPhysicalMaterial color={f.c} roughness={0.35} clearcoat={0.5} clearcoatRoughness={0.3} />
         </mesh>
       ))}
     </group>

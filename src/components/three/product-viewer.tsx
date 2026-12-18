@@ -3,6 +3,7 @@
 import { Suspense, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { Bloom, EffectComposer, N8AO, Vignette } from "@react-three/postprocessing";
 import { Pause, Play, RotateCcw, Hand } from "lucide-react";
 import type { ModelKind } from "@/lib/products";
 import { ProductModel } from "./models";
@@ -10,7 +11,13 @@ import { StudioLights } from "./stage";
 
 const START: [number, number, number] = [3, 1.9, 4.4];
 
+function isSmallScreen() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
+}
+
 export default function ProductViewer({ kind, color, accent }: { kind: ModelKind; color: string; accent: string }) {
+  const [small] = useState(isSmallScreen);
+  const [ready, setReady] = useState(false);
   const [auto, setAuto] = useState(true);
   const [touched, setTouched] = useState(false);
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
@@ -26,17 +33,23 @@ export default function ProductViewer({ kind, color, accent }: { kind: ModelKind
   return (
     <div className="relative h-full w-full">
       <Canvas
-        shadows={false}
-        dpr={[1, 2]}
+        className={`transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+        dpr={small ? [1, 1.5] : [1, 2]}
         camera={{ position: START, fov: 32 }}
-        gl={{ antialias: true, preserveDrawingBuffer: false }}
+        gl={{ antialias: false, powerPreference: "high-performance" }}
+        onCreated={() => setTimeout(() => setReady(true), 150)}
         onPointerDown={() => setTouched(true)}
         aria-label="Interactive 3D view of the product"
         role="img"
       >
         <Suspense fallback={null}>
           <ProductModel kind={kind} color={color} accent={accent} />
-          <StudioLights />
+          <StudioLights shadowResolution={small ? 512 : 1024} />
+          <EffectComposer multisampling={small ? 0 : 4} enableNormalPass={false}>
+            <N8AO aoRadius={0.6} intensity={small ? 1.5 : 2.2} distanceFalloff={1} halfRes={small} quality={small ? "performance" : "medium"} />
+            <Bloom mipmapBlur luminanceThreshold={1} intensity={0.7} radius={0.7} />
+            <Vignette offset={0.3} darkness={0.35} />
+          </EffectComposer>
         </Suspense>
         <OrbitControls
           ref={controls}
