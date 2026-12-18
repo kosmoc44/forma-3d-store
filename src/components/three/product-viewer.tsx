@@ -1,80 +1,128 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+/*
+ * Product viewer staging is based on the pmndrs example "baking-soft-shadows"
+ * (AccumulativeShadows + RandomizedLight + Center + OrbitControls).
+ * Source: https://github.com/pmndrs/examples/tree/main/examples/baking-soft-shadows
+ * MIT License, Copyright (c) 2024 Poimandres. Adapted for Forma: real product
+ * models, colour variants, a studio HDRI, auto-rotate and touch-friendly controls.
+ */
+
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { AccumulativeShadows, Environment, Lightformer, OrbitControls, RandomizedLight } from "@react-three/drei";
 import { Pause, Play, RotateCcw, Hand } from "lucide-react";
 import type { ModelKind } from "@/lib/products";
-import { ProductModel } from "./models";
-import { StudioLights } from "./stage";
-import { ColorRipple } from "./color-ripple";
+import { ProductModel, useModelHeight } from "./product-model";
 
-const START: [number, number, number] = [3, 1.9, 4.4];
+const FIT = 2;
 
 function isSmallScreen() {
   return typeof window !== "undefined" && window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
 }
 
-export default function ProductViewer({ kind, color, accent }: { kind: ModelKind; color: string; accent: string }) {
+type Controls = React.ComponentRef<typeof OrbitControls>;
+
+function Stage({
+  kind,
+  variant,
+  auto,
+  small,
+  controls,
+  onReady,
+}: {
+  kind: ModelKind;
+  variant?: string;
+  auto: boolean;
+  small: boolean;
+  controls: React.RefObject<Controls | null>;
+  onReady: () => void;
+}) {
+  const mid = useModelHeight(kind, FIT) / 2;
+  useEffect(() => {
+    const t = setTimeout(onReady, 120);
+    return () => clearTimeout(t);
+  }, [onReady]);
+  return (
+    <>
+      <ProductModel kind={kind} variant={variant} fit={FIT} rotation={[0, -0.5, 0]} />
+      <AccumulativeShadows
+        key={kind}
+        temporal
+        frames={small ? 60 : 100}
+        color="#6b4a2f"
+        colorBlend={2}
+        toneMapped
+        alphaTest={0.75}
+        opacity={1.6}
+        scale={8}
+        position={[0, 0.001, 0]}
+      >
+        <RandomizedLight intensity={Math.PI} amount={8} radius={4} ambient={0.5} position={[5, 5, -10]} bias={0.001} />
+      </AccumulativeShadows>
+      <Environment files="/hdri/studio.exr" environmentIntensity={0.9}>
+        <Lightformer form="rect" intensity={2} position={[0, 4, 3]} scale={[5, 2, 1]} />
+        <Lightformer form="rect" intensity={1} position={[-4, 2, -2]} scale={[3, 2, 1]} />
+      </Environment>
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        target={[0, mid, 0]}
+        enablePan={false}
+        minDistance={2.6}
+        maxDistance={9}
+        minPolarAngle={0.15}
+        maxPolarAngle={Math.PI / 2 - 0.04}
+        autoRotate={auto}
+        autoRotateSpeed={1.2}
+        enableDamping
+      />
+    </>
+  );
+}
+
+export default function ProductViewer({ kind, variant }: { kind: ModelKind; variant?: string }) {
   const [small] = useState(isSmallScreen);
   const [ready, setReady] = useState(false);
   const [auto, setAuto] = useState(true);
   const [touched, setTouched] = useState(false);
-  const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
+  const controls = useRef<Controls | null>(null);
+  const onReady = useCallback(() => setReady(true), []);
 
   const reset = () => {
     const c = controls.current;
     if (!c) return;
     c.object.position.set(...START);
-    c.target.set(0, 0.9, 0);
     c.update();
   };
 
   return (
     <div className="relative h-full w-full" data-lenis-prevent>
+      {!ready && (
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="size-10 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-accent" />
+        </div>
+      )}
       <Canvas
+        shadows
         className={`transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
         dpr={small ? [1, 1.5] : [1, 2]}
         camera={{ position: START, fov: 32 }}
-        gl={{ antialias: false, powerPreference: "high-performance" }}
-        onCreated={() => setTimeout(() => setReady(true), 150)}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
         onPointerDown={() => setTouched(true)}
         aria-label="Interactive 3D view of the product"
         role="img"
       >
         <Suspense fallback={null}>
-          <ProductModel kind={kind} color={color} accent={accent} />
-          <ColorRipple color={color} />
-          <StudioLights shadowResolution={small ? 512 : 1024} />
-          <EffectComposer multisampling={small ? 0 : 4} enableNormalPass={false}>
-            <N8AO aoRadius={0.6} intensity={small ? 1.5 : 2.2} distanceFalloff={1} halfRes={small} quality={small ? "performance" : "medium"} />
-            <Bloom mipmapBlur luminanceThreshold={2.5} intensity={0.45} radius={0.7} />
-            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-            <Vignette offset={0.3} darkness={0.35} />
-          </EffectComposer>
+          <Stage kind={kind} variant={variant} auto={auto} small={small} controls={controls} onReady={onReady} />
         </Suspense>
-        <OrbitControls
-          ref={controls}
-          makeDefault
-          target={[0, 0.9, 0]}
-          enablePan={false}
-          minDistance={3}
-          maxDistance={8}
-          minPolarAngle={0.2}
-          maxPolarAngle={Math.PI / 2 - 0.05}
-          autoRotate={auto}
-          autoRotateSpeed={1.4}
-          enableDamping
-        />
       </Canvas>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-between px-4">
         <span
           className={`pointer-events-none inline-flex items-center gap-2 rounded-full bg-card/85 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur transition-opacity duration-500 ${touched ? "opacity-0" : "opacity-100"}`}
         >
-          <Hand className="size-3.5" /> Drag to rotate · Scroll or pinch to zoom
+          <Hand className="size-3.5" /> Drag to rotate<span className="hidden sm:inline"> · Scroll or pinch to zoom</span>
         </span>
         <div className="pointer-events-auto flex gap-2">
           <button
@@ -100,3 +148,5 @@ export default function ProductViewer({ kind, color, accent }: { kind: ModelKind
     </div>
   );
 }
+
+const START: [number, number, number] = [2.7, 1.8, 3.8];
