@@ -160,6 +160,7 @@ export function speckleRoughness() {
 
 function repeat(tex: THREE.Texture, x: number, y = x) {
   const t = tex.clone();
+  t.anisotropy = 8;
   t.needsUpdate = true;
   t.repeat.set(x, y);
   return t;
@@ -190,16 +191,17 @@ export function Fabric({ color, repeatBy = 4, side }: { color: string; repeatBy?
 
 export function Knit({ color, repeatBy = 10 }: { color: string; repeatBy?: number }) {
   const normal = useMemo(() => repeat(knitNormal(), repeatBy, repeatBy / 2), [repeatBy]);
-  const sheenColor = useMemo(() => tint(color, 0.35), [color]);
+  const sheenColor = useMemo(() => tint(color, 0.15), [color]);
   return (
     <meshPhysicalMaterial
       color={color}
-      roughness={0.95}
-      sheen={0.3}
-      sheenRoughness={0.85}
+      roughness={0.9}
+      sheen={0.15}
+      sheenRoughness={0.9}
       sheenColor={sheenColor}
       normalMap={normal}
-      normalScale={[0.8, 0.8]}
+      normalScale={[0.35, 0.35]}
+      envMapIntensity={0.5}
     />
   );
 }

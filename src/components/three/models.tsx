@@ -280,7 +280,7 @@ function Speaker({ color, accent }: ModelProps) {
       </mesh>
       <mesh position={[0, 0.85, 0]} castShadow>
         <sphereGeometry args={[0.75, SEG, SEG]} />
-        <Knit color={color} repeatBy={14} />
+        <Knit color={color} repeatBy={8} />
       </mesh>
       <mesh position={[0, 0.85, 0]} rotation={[0, 0, 0.25]} castShadow>
         <torusGeometry args={[0.86, 0.035, 16, 96]} />

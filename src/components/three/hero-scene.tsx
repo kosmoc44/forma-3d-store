@@ -77,7 +77,7 @@ function Floor({ small }: { small: boolean }) {
         depthScale={1.1}
         minDepthThreshold={0.4}
         maxDepthThreshold={1.4}
-        color="#0f0d0b"
+        color="#070605"
         metalness={0.2}
         envMapIntensity={0.15}
         mirror={0.6}
@@ -103,7 +103,7 @@ export default function HeroScene({ item, onReady }: { item: HeroItem; onReady?:
       <Suspense fallback={null}>
         <Rig />
         <ambientLight intensity={0.08} />
-        <spotLight position={[2.5, 6, 3]} angle={0.35} penumbra={1} intensity={110} color="#ffe6cc" decay={2} />
+        <spotLight position={[2.5, 6, 3]} angle={0.28} penumbra={1} intensity={80} color="#ffe6cc" decay={2} />
         <spotLight position={[-4, 3, -3]} angle={0.5} penumbra={1} intensity={60} color="#9fb8ff" decay={2} />
         <Environment files="/hdri/studio.exr" environmentIntensity={0.45}>
           <Lightformer form="rect" intensity={2} position={[0, 3, 4]} scale={[4, 1.5, 1]} />
@@ -113,7 +113,7 @@ export default function HeroScene({ item, onReady }: { item: HeroItem; onReady?:
         {/* plinth */}
         <mesh position={[0, 0.06, 0]} receiveShadow>
           <cylinderGeometry args={[1.35, 1.4, 0.12, 96]} />
-          <Matte color="#221d19" roughness={0.55} />
+          <Matte color="#14110e" roughness={0.6} />
         </mesh>
         <mesh position={[0, 0.121, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[1.3, 1.34, 96]} />
