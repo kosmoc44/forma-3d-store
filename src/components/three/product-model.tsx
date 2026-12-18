@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { useLoader } from "@react-three/fiber";
+import { useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -144,6 +144,8 @@ export function ProductModel({
   }, [info]);
   const scale = fit / Math.max(info.size.x, info.size.y, info.size.z);
   const chosen = useRef(new Map<THREE.Mesh, THREE.Material | THREE.Material[]>());
+  // Canvases here draw only when something changes, so ask for a new frame after a material swap.
+  const invalidate = useThree((s) => s.invalidate);
 
   useEffect(() => {
     const index = variant ? info.variantNames.indexOf(variant) : -1;
@@ -158,17 +160,19 @@ export function ProductModel({
         chosen.current.set(mesh, mesh.material);
       });
       onMaterials?.();
+      invalidate();
     };
     if (index < 0) apply();
     else loadVariant(gltf, index).then((m) => !cancelled && apply(m));
     return () => {
       cancelled = true;
     };
-  }, [clone, gltf, info, variant, onMaterials]);
+  }, [clone, gltf, info, variant, onMaterials, invalidate]);
 
   useLayoutEffect(() => {
     chosen.current.forEach((material, mesh) => (mesh.material = material));
-  }, [repaint]);
+    invalidate();
+  }, [repaint, invalidate]);
 
   return (
     <group {...props}>

@@ -111,7 +111,7 @@ export default function ProductViewer({ kind, variant }: { kind: ModelKind; vari
       <Canvas
         shadows
         className={`transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
-        dpr={small ? [1, 1.5] : [1, 2]}
+        dpr={small ? [1, 1.5] : [1, 1.5]}
         camera={{ position: START, fov: 32 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onPointerDown={() => setTouched(true)}

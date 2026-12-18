@@ -14,6 +14,11 @@
  * Changes for Forma: react-spring replaced by frame-rate independent damping,
  * the products are the store's real models, each scene has a studio environment
  * and a contact shadow, and the quad applies tone mapping and sRGB output.
+ *
+ * Speed: the canvas draws only while something moves (frameloop "demand"). Each
+ * moving part asks for the next frame itself, and the hidden scene is skipped once
+ * the cross-fade has finished. The pixel ratio is capped, because this scene covers
+ * the whole screen and renders it three times (two scenes and the mix).
  */
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
@@ -57,8 +62,28 @@ const fadeFragment = /* glsl */ `
   }
 `;
 
-function CrossFadeMaterial({ t0, t1, shown }: { t0: THREE.Texture; t1: THREE.Texture; shown: number }) {
-  const { size, gl } = useThree();
+/** Moves `value` towards `target`; returns true while it is still moving. */
+function settle(ref: { value: number }, target: number, lambda: number, dt: number, eps = 1e-3) {
+  ref.value = THREE.MathUtils.damp(ref.value, target, lambda, dt);
+  if (Math.abs(ref.value - target) < eps) {
+    ref.value = target;
+    return false;
+  }
+  return true;
+}
+
+function CrossFadeMaterial({
+  t0,
+  t1,
+  shown,
+  fading,
+}: {
+  t0: THREE.Texture;
+  t1: THREE.Texture;
+  shown: number;
+  fading: RefObject<boolean>;
+}) {
+  const { size, gl, invalidate } = useThree();
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -82,7 +107,8 @@ function CrossFadeMaterial({ t0, t1, shown }: { t0: THREE.Texture; t1: THREE.Tex
     u.texture2.value = t1;
     const dpr = gl.getPixelRatio();
     u.resolution.value.set(size.width * dpr, size.height * dpr);
-    u.shownTxt.value = THREE.MathUtils.damp(u.shownTxt.value, shown, 9, Math.min(dt, 0.05));
+    fading.current = settle(u.shownTxt, shown, 9, Math.min(dt, 0.05));
+    if (fading.current) invalidate();
   });
   return <primitive object={material} attach="material" />;
 }
@@ -98,20 +124,35 @@ function Model({ kind, entering }: { kind: ModelKind; entering: boolean }) {
     if (entering) Object.assign(state.current, FROM);
   }, [entering, kind]);
 
+  const invalidate = useThree((s) => s.invalidate);
+  const rot = useRef({ value: state.current.rot });
+  const scale = useRef({ value: state.current.scale });
+  useEffect(() => {
+    rot.current.value = state.current.rot;
+    scale.current.value = state.current.scale;
+    invalidate();
+  }, [entering, kind, invalidate]);
+
   useFrame(({ pointer }, delta) => {
     const dt = Math.min(delta, 0.05);
     const target = entering ? ENTER : LEAVE;
-    const s = state.current;
-    s.rot = THREE.MathUtils.damp(s.rot, target.rot, 7, dt);
-    s.scale = THREE.MathUtils.damp(s.scale, target.scale, 7, dt);
+    let moving = settle(rot.current, target.rot, 7, dt);
+    moving = settle(scale.current, target.scale, 7, dt) || moving;
+    state.current.rot = rot.current.value;
+    state.current.scale = scale.current.value;
     if (turn.current) {
-      turn.current.rotation.y = s.rot;
-      turn.current.scale.setScalar(s.scale);
+      turn.current.rotation.y = rot.current.value;
+      turn.current.scale.setScalar(scale.current.value);
     }
     if (ref.current) {
       euler.set(0, (pointer.x * Math.PI) / 40, (-pointer.y * Math.PI) / 80);
-      ref.current.quaternion.slerp(quat.setFromEuler(euler), 1 - Math.pow(0.002, dt));
+      quat.setFromEuler(euler);
+      if (ref.current.quaternion.angleTo(quat) > 1e-3) {
+        ref.current.quaternion.slerp(quat, 1 - Math.pow(0.002, dt));
+        moving = true;
+      } else ref.current.quaternion.copy(quat);
     }
+    if (moving) invalidate();
   });
 
   return (
@@ -136,16 +177,20 @@ function RenderScene({
   entering,
   camRef,
   onLoaded,
+  fading,
 }: {
   target: THREE.WebGLRenderTarget;
   kind: ModelKind;
   entering: boolean;
   camRef: RefObject<THREE.PerspectiveCamera | null>;
   onLoaded: () => void;
+  fading: RefObject<boolean>;
 }) {
   const scene = useMemo(() => new THREE.Scene(), []);
   useFrame(({ gl }) => {
     if (!camRef.current) return;
+    // Once the cross-fade is over, the hidden product is not on screen: skip it.
+    if (!entering && !fading.current) return;
     gl.setRenderTarget(target);
     gl.setClearColor(0x000000, 0);
     gl.clear();
@@ -162,7 +207,7 @@ function RenderScene({
         <Model kind={kind} entering={entering} />
         <Mounted onMount={onLoaded} />
       </Suspense>
-      <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={5} blur={2.4} far={2} resolution={512} color="#3a2c20" />
+      <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={5} blur={2.4} far={2} resolution={256} color="#3a2c20" />
     </>,
     scene,
   );
@@ -179,6 +224,13 @@ function Models({ shownIndex, kinds, onReady }: { shownIndex: number; kinds: Mod
     return idx;
   }, [shownIndex, idxesInScenes]);
 
+  const fading = useRef(true);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    fading.current = true;
+    invalidate();
+  }, [shownTxt, invalidate]);
+
   const fbo = { stencilBuffer: false, samples: 4, type: THREE.HalfFloatType };
   const t0 = useFBO(fbo);
   const t1 = useFBO(fbo);
@@ -188,7 +240,10 @@ function Models({ shownIndex, kinds, onReady }: { shownIndex: number; kinds: Mod
   // Fetch the rest only once the first product is on screen, so it is not slowed down by the others.
   const [loaded, setLoaded] = useState(false);
   const loadedAt = useRef(-1);
-  const markLoaded = useCallback(() => setLoaded(true), []);
+  const markLoaded = useCallback(() => {
+    setLoaded(true);
+    invalidate();
+  }, [invalidate]);
   useEffect(() => {
     if (loaded) kinds.forEach(preloadProduct);
   }, [kinds, loaded]);
@@ -199,23 +254,38 @@ function Models({ shownIndex, kinds, onReady }: { shownIndex: number; kinds: Mod
     state.gl.render(state.scene, state.camera);
     // Fade the canvas in a moment after the first product has actually loaded.
     if (loaded && loadedAt.current < 0) loadedAt.current = state.clock.elapsedTime;
-    if (!ready.current && loadedAt.current >= 0 && state.clock.elapsedTime - loadedAt.current > 0.3) {
+    if (!ready.current && loadedAt.current >= 0 && state.clock.elapsedTime - loadedAt.current > 0.15) {
       ready.current = true;
       onReady?.();
     }
+    // Keep drawing until the first product is up and the canvas has been shown.
+    if (!ready.current) invalidate();
   }, 1);
 
   return (
     <>
       <PerspectiveCamera ref={camRef} position={[2.9, 1.55, 3.6]} fov={30} near={0.1} far={30} onUpdate={(c) => c.lookAt(0, 0.62, 0)} />
       <ScreenQuad>
-        <CrossFadeMaterial t0={t0.texture} t1={t1.texture} shown={shownTxt} />
+        <CrossFadeMaterial t0={t0.texture} t1={t1.texture} shown={shownTxt} fading={fading} />
       </ScreenQuad>
       {targets.map((target, i) => (
-        <RenderScene key={i} target={target} kind={kinds[idxesInScenes[i]]} entering={i === shownTxt} camRef={camRef} onLoaded={markLoaded} />
+        <RenderScene key={i} target={target} kind={kinds[idxesInScenes[i]]} entering={i === shownTxt} camRef={camRef} onLoaded={markLoaded} fading={fading} />
       ))}
     </>
   );
+}
+
+/** The product tilts with the mouse, so a mouse move asks for a new frame. */
+function RedrawOnPointer({ target }: { target: RefObject<HTMLElement | null> }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const el = target.current;
+    if (!el) return;
+    const on = () => invalidate();
+    el.addEventListener("pointermove", on, { passive: true });
+    return () => el.removeEventListener("pointermove", on);
+  }, [target, invalidate]);
+  return null;
 }
 
 export default function XFadeHeroScene({
@@ -234,14 +304,15 @@ export default function XFadeHeroScene({
   return (
     <Canvas
       orthographic
-      frameloop={active ? "always" : "never"}
-      dpr={[1, 1.75]}
+      frameloop={active ? "demand" : "never"}
+      dpr={[1, 1.25]}
       gl={{ antialias: false, alpha: true, premultipliedAlpha: true }}
       eventSource={eventSource as RefObject<HTMLElement>}
       eventPrefix="client"
       style={{ pointerEvents: "none" }}
     >
       <Models shownIndex={shownIndex} kinds={kinds} onReady={onReady} />
+      <RedrawOnPointer target={eventSource} />
     </Canvas>
   );
 }
