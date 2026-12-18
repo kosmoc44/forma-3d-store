@@ -161,8 +161,8 @@ export function ShopView() {
             {results.length} {results.length === 1 ? "product" : "products"}
           </p>
         </div>
-        <div className="flex gap-2">
-          <div className="relative flex-1 sm:w-72">
+        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+          <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               ref={searchRef}
@@ -178,7 +178,7 @@ export function ShopView() {
             value={sort}
             onChange={(e) => update({ sort: e.target.value === "featured" ? null : e.target.value })}
             aria-label="Sort products"
-            className="h-10 rounded-full border bg-card px-4 text-sm outline-none focus:border-ring"
+            className="h-10 flex-1 rounded-full border bg-card px-4 text-sm outline-none focus:border-ring sm:flex-none"
           >
             {Object.entries(sorts).map(([k, label]) => (
               <option key={k} value={k}>
