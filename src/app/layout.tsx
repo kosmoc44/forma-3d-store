@@ -4,7 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CartDrawer } from "@/components/cart-drawer";
-import { ViewCanvas } from "@/components/three/view-canvas";
+import { ViewCanvas } from "@/components/three/lazy";
 import { themeScript } from "@/components/theme-toggle";
 import { SmoothScroll } from "@/components/smooth-scroll";
 
