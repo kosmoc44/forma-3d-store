@@ -57,13 +57,13 @@ export function FurnitureHero() {
 
   // A slow tour through the products while nobody is pointing at a word.
   useEffect(() => {
-    if (!active) return;
+    if (!active || !ready) return;
     const id = setInterval(() => {
       if (Date.now() - lastTouch.current < 7000) return;
       setShown((i) => (i + 1) % ITEMS.length);
     }, 3800);
     return () => clearInterval(id);
-  }, [active]);
+  }, [active, ready]);
 
   const product = ITEMS[shown];
 
