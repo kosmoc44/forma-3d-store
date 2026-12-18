@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { CartDrawer } from "@/components/cart-drawer";
 import { ViewCanvas } from "@/components/three/view-canvas";
 import { themeScript } from "@/components/theme-toggle";
+import { SmoothScroll } from "@/components/smooth-scroll";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteFooter />
         <CartDrawer />
         <ViewCanvas />
+        <SmoothScroll />
       </body>
     </html>
   );
