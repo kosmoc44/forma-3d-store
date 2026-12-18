@@ -3,7 +3,7 @@
 A demo online store where every product can be rotated, zoomed and recoloured in real-time 3D.
 Built as a portfolio project with Next.js, TypeScript and React Three Fiber.
 
-**Live demo:** _link added after deploy_
+**Live demo:** https://forma-3d-store-weld.vercel.app
 
 ## Features
 
