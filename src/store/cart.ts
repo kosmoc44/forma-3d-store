@@ -48,7 +48,7 @@ export const useCart = create<CartState>()(
       close: () => set({ isOpen: false }),
     }),
     {
-      name: "forma-cart",
+      name: "forma-cart-v2",
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ lines: s.lines }),
     },
