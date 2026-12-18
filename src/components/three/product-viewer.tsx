@@ -9,6 +9,7 @@ import { Pause, Play, RotateCcw, Hand } from "lucide-react";
 import type { ModelKind } from "@/lib/products";
 import { ProductModel } from "./models";
 import { StudioLights } from "./stage";
+import { ColorRipple } from "./color-ripple";
 
 const START: [number, number, number] = [3, 1.9, 4.4];
 
@@ -32,7 +33,7 @@ export default function ProductViewer({ kind, color, accent }: { kind: ModelKind
   };
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" data-lenis-prevent>
       <Canvas
         className={`transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
         dpr={small ? [1, 1.5] : [1, 2]}
@@ -45,6 +46,7 @@ export default function ProductViewer({ kind, color, accent }: { kind: ModelKind
       >
         <Suspense fallback={null}>
           <ProductModel kind={kind} color={color} accent={accent} />
+          <ColorRipple color={color} />
           <StudioLights shadowResolution={small ? 512 : 1024} />
           <EffectComposer multisampling={small ? 0 : 4} enableNormalPass={false}>
             <N8AO aoRadius={0.6} intensity={small ? 1.5 : 2.2} distanceFalloff={1} halfRes={small} quality={small ? "performance" : "medium"} />

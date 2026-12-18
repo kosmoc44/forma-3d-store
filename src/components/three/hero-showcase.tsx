@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useInView } from "@/hooks/use-in-view";
 import { ArrowUpRight } from "lucide-react";
 import { products, type ModelKind } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
@@ -29,6 +30,10 @@ export function HeroShowcase() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const active = useInView(box, "0px");
+  const onReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
     if (paused) return;
@@ -40,18 +45,26 @@ export function HeroShowcase() {
 
   return (
     <div
+      ref={box}
       className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] bg-[#15120f] text-white shadow-2xl shadow-black/20 sm:aspect-[5/4]"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
     >
       <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-        <HeroScene item={current.item} onReady={() => setTimeout(() => setReady(true), 250)} />
+        <HeroScene item={current.item} onReady={onReady} onProgress={setLoaded} active={active || !ready} />
       </div>
-      {!ready && (
-        <div className="absolute inset-0 grid place-items-center">
-          <span className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-white/70" aria-label="Loading 3D" />
+      <div
+        className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
+        aria-hidden={ready}
+      >
+        <div className="w-40 text-center">
+          <p className="text-sm tracking-[0.3em] text-white/70">FORMA</p>
+          <div className="mt-3 h-px w-full overflow-hidden bg-white/15">
+            <div className="h-full bg-white/80 transition-[width] duration-300" style={{ width: `${Math.max(loaded, 6)}%` }} />
+          </div>
+          <p className="mt-2 font-mono text-[11px] text-white/40">Setting the studio lights · {Math.round(loaded)}%</p>
         </div>
-      )}
+      </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-5 sm:p-6">
         <span className="font-mono text-xs tracking-widest text-white/50">

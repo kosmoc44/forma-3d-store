@@ -2,13 +2,12 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, Sparkles } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, Sparkles, useProgress } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import type { ModelKind } from "@/lib/products";
 import { ProductModel } from "./models";
-import { Matte } from "./materials";
 
 export type HeroItem = { kind: ModelKind; color: string; accent: string; scale: number };
 
@@ -57,8 +56,11 @@ function Rig() {
   const look = useRef(new THREE.Vector3(0, 0.62, 0));
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
+    // scrolling away pulls the camera up and back, as if the stage drops below you
+    const s = Math.min(window.scrollY / 700, 1);
     camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.9, 2.5, d);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, 1.35 + pointer.y * 0.3, 2.5, d);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, 1.35 + pointer.y * 0.3 + s * 1.6, 2.5, d);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, 5.6 + s * 1.8, 2.5, d);
     camera.lookAt(look.current);
   });
   return null;
@@ -79,28 +81,56 @@ function Floor({ small }: { small: boolean }) {
         maxDepthThreshold={1.4}
         color="#070605"
         metalness={0.2}
-        envMapIntensity={0.15}
+        envMapIntensity={0.04}
         mirror={0.6}
       />
     </mesh>
   );
 }
 
-export default function HeroScene({ item, onReady }: { item: HeroItem; onReady?: () => void }) {
+/** Mounts only after everything inside Suspense has loaded. */
+function Ready({ onReady }: { onReady?: () => void }) {
+  useEffect(() => {
+    const id = setTimeout(() => onReady?.(), 120);
+    return () => clearTimeout(id);
+  }, [onReady]);
+  return null;
+}
+
+/** Reports the loading progress of the HDRI and textures to the page. */
+function Progress({ onProgress }: { onProgress?: (p: number) => void }) {
+  const { progress } = useProgress();
+  useEffect(() => onProgress?.(progress), [progress, onProgress]);
+  return null;
+}
+
+export default function HeroScene({
+  item,
+  onReady,
+  onProgress,
+  active = true,
+}: {
+  item: HeroItem;
+  onReady?: () => void;
+  onProgress?: (p: number) => void;
+  active?: boolean;
+}) {
   const [small] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 640px), (pointer: coarse)").matches,
   );
   return (
     <Canvas
+      frameloop={active ? "always" : "never"}
       dpr={small ? [1, 1.5] : [1, 2]}
       camera={{ position: [0, 1.35, 5.6], fov: 34 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
-      onCreated={() => onReady?.()}
       aria-hidden
     >
       <color attach="background" args={[BG]} />
       <fog attach="fog" args={[BG, 7, 16]} />
+      <Progress onProgress={onProgress} />
       <Suspense fallback={null}>
+        <Ready onReady={onReady} />
         <Rig />
         <ambientLight intensity={0.08} />
         <spotLight position={[2.5, 6, 3]} angle={0.28} penumbra={1} intensity={80} color="#ffe6cc" decay={2} />
@@ -113,7 +143,7 @@ export default function HeroScene({ item, onReady }: { item: HeroItem; onReady?:
         {/* plinth */}
         <mesh position={[0, 0.06, 0]} receiveShadow>
           <cylinderGeometry args={[1.35, 1.4, 0.12, 96]} />
-          <Matte color="#14110e" roughness={0.6} />
+          <meshStandardMaterial color="#14110e" roughness={0.7} envMapIntensity={0.08} />
         </mesh>
         <mesh position={[0, 0.121, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[1.3, 1.34, 96]} />
